@@ -29,7 +29,7 @@ side = 0; // [0:Gauche,1:Droite]
 show_boards = true;
 show_envelopes = false;
 show_hardware = true;
-show_3mf = true; // remplace les gabarits Zero 3 quand show_boards est actif
+show_step_model = true; // maillage issu du STEP, remplace les gabarits quand show_boards est actif
 
 /* [Tiroir] */
 slot_index = 3; // sous le tiroir reseau (slot 4), numerotation depuis zero
@@ -143,11 +143,10 @@ front_tab_thickness = 1.4;
 front_tab_depth = 2;
 front_tab_x = [body_width*0.15,body_width/2,body_width*0.85];
 
-// 3D/3dmodel.model SHA256 :
-// 5fa0dea909087e3d762f16ecc3f5d749bff249ab5bbe4653faefcb981f4ba0bb
-// Cercles ajustes sur les bords des quatre perçages : Ø3, erreur <0.00007 mm.
-function zero_holes() = [[2.548428,2.510722],[52.488648,2.510722],
-                         [2.548428,47.573354],[52.488648,47.573354]];
+// Centres des cylindres Ø3 du STEP sbc/orange-pi-zero3/pcb-assy_asm.stp,
+// apres rotation -90° autour de Z et translation [27.5,25,1.3].
+function zero_holes() = [[2.548437,2.510713],[52.488647,2.510713],
+                         [2.548437,47.573361],[52.488647,47.573361]];
 function zero3_bounds() = [[0,-0.95,-2],[55,50,15.11158]];
 // Chaque entree : nom, boite complete, boite des sommets depassant le bord avant.
 function zero3_connectors() = [
@@ -635,19 +634,20 @@ module power_standoffs(threads=true) {
         }
 }
 
-// Import integral : l'objet 2 est le RJ45, pas une antenne a retirer.
+// Maillage integral du STEP sbc/orange-pi-zero3/pcb-assy_asm.stp.
+// Regeneration : voir export-orange-pi-zero3-step.py (STEP non importe par OpenSCAD).
 // Centre carte/dessus Z=0 du fichier vers coin avant-gauche/dessous PCB du tiroir.
-module zero_3mf(col,level) {
+module zero_step_model(col,level) {
     translate([zero_col_x(col)+27.5,pcb_front_y+25,zero_bottom(level)+zero_pcb])
         multmatrix([[0,1,0,0],[-1,0,0,0],[0,0,1,0],[0,0,0,1]])
-            import("orange-pi-zero3.3mf");
+            import("orange-pi-zero3-step.stl",convexity=10);
 }
 
 module power_references(boards=show_boards,hardware=show_hardware,envelopes=show_envelopes) {
     if(boards) {
         %color("#50764b") supply_pcbs();
-        if(show_3mf)
-            for(i=[0:2],level=[0,1]) %color("#b78c4e") zero_3mf(i,level);
+        if(show_step_model)
+            for(i=[0:2],level=[0,1]) %color("#b78c4e") zero_step_model(i,level);
         else {
             %color("#50764b") zero_pcbs();
             %color("#aeb4ba") power_ports();
