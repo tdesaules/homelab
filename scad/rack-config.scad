@@ -17,7 +17,7 @@ function rack_defaults() = [
     ["glue_vent_diameter",1.5], ["screw_clearance",3.3], ["rack_front_thickness",4],
     ["rack_insert_diameter",5.5], ["rack_insert_depth",6], ["rack_screw_relief",4],
     ["rack_peg_diameter",3], ["rack_peg_height",2], ["rack_peg_offset",10],
-    ["rack_peg_chamfer",0.4], ["fan_size",200], ["fan_thickness",32],
+    ["rack_peg_chamfer",0.4], ["fan_size",200], ["fan_thickness",30],
     ["fan_pitch",170], ["fan_aperture",190], ["fan_screw_clearance",5.5],
     ["fan_head_diameter",10], ["fan_head_depth",3]
 ];

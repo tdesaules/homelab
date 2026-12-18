@@ -14,14 +14,14 @@ use <rack-config.scad>
 use <sbc-rack-core.scad>
 use <network-rack.scad>
 use <power-rack.scad>
-use <3u-rack.scad>
+use <arduino-ventuno-q-rack.scad>
 
 /* [Selection] */
 part = "completed"; // [completed,exploded,installed,beam_x,beam_y,beam_z,node_corner,node_x_mid,node_y_mid,node_z_mid,panel_side,panel_top,panel_bottom,panel_rear,rack_strip,cross,cross_coupon,coupon,joint_coupon,module_export]
 // Vu de face : 0=gauche, 1=droite. Croix, coupons et raccords centres en X : piece entiere.
 side = 0; // [0:Gauche,1:Droite]
 // Avant/arriere : barres, raccords non centres en Y, panneaux lateraux/dessus/dessous.
-// Egalement les sections du 3U dans module_export. Sans effet sur les autres pieces.
+// Egalement les sections du tiroir VENTUNO dans module_export.
 segment = 0; // [0:Avant,1:Arriere]
 // Bas/haut : barres, raccords non centres en Z, panneaux lateraux/arriere et rack_strip.
 level = 0; // [0:Bas,1:Haut]
@@ -34,14 +34,14 @@ show_panels = true;
 /* [Modules installes] */
 show_network = true;
 show_power = true;
+show_ventuno = true;
 show_module_boards = true;
 show_module_hardware = true;
-compute_layout = "3u"; // [none,3u]
 
 /* [Export des modules] */
-module_name = "network"; // [network,power,3u]
-module_part = "floor"; // [floor,ceiling,side_panel,front,mount_bar,floor_key,ceiling_key,front_key,joint_key,coupon,key_coupon]
-// side=gauche/droite ; segment=avant/arriere pour les pieces du 3U.
+module_name = "network"; // [network,power,ventuno]
+module_part = "floor"; // [floor,side_panel,front,floor_key,front_key,joint_key,corner_key,coupon,key_coupon,corner_coupon]
+// side=gauche/droite ; segment=avant/arriere pour le tiroir VENTUNO.
 
 /* [Configuration] */
 // false : profil commun rack-config.scad. true : utiliser les reglages ci-dessous.
@@ -109,7 +109,7 @@ rack_peg_chamfer = 0.4;
 
 /* [Ventilateur] */
 fan_size = 200;
-fan_thickness = 32;
+fan_thickness = 30;
 fan_pitch = 170;
 fan_aperture = 190; // zone de grille, a verifier sur le ventilateur reel
 fan_screw_clearance = 5.5; // passage libre des vis de ventilateur dites M5
@@ -151,7 +151,7 @@ echo("Configuration active",use_local_rack_settings ? "Customizer local" : "rack
 function installed_module_registry() =
     concat(show_network ? [["network",network_slot_index()]] : [],
            show_power ? [["power",power_slot_index()]] : [],
-           compute_layout=="3u" ? [for(i=three_u_slots()) ["compute",i]] : []);
+           show_ventuno ? [for(i=ventuno_slots()) ["ventuno",i]] : []);
 function installed_module_slots() = [for(entry=installed_module_registry()) entry[1]];
 
 module installed_slots_validate() {
@@ -171,7 +171,7 @@ module installed_modules() {
             network_installed(boards=show_module_boards,hardware=show_module_hardware,envelopes=false);
         if(entry[0]=="power")
             power_installed(boards=show_module_boards,hardware=show_module_hardware,envelopes=false);
-        if(entry[0]=="compute" && entry[1]==0) three_u_installed(show_module_boards);
+        if(entry[0]=="ventuno") ventuno_installed(hardware=show_module_hardware,boards=show_module_boards,ssds=show_module_boards,at=entry[1]);
     }
 }
 
@@ -206,7 +206,6 @@ module selected_rack_component() {
 }
 
 assert(side==0 || side==1,"side : 0=gauche, 1=droite");
-assert(compute_layout=="none" || compute_layout=="3u");
 assert(level==0 || level==1);
 assert(segment==0 || segment==1);
 assert(part=="completed" || part=="installed" || part=="exploded"
@@ -222,9 +221,9 @@ rack_validate() {
     if(part=="exploded") assembly(35,panels=show_panels,fan=false,slots=false);
     selected_rack_component();
     if(part=="module_export") installed_slots_validate() {
-        assert(module_name=="network" || module_name=="power" || module_name=="3u","Module inconnu");
+        assert(module_name=="network" || module_name=="power" || module_name=="ventuno","Module inconnu");
         if(module_name=="network") network_export(module_part,side);
         if(module_name=="power") power_export(module_part,side);
-        if(module_name=="3u") three_u_export(module_part,side,segment);
+        if(module_name=="ventuno") ventuno_export(module_part,side,segment);
     }
 }
