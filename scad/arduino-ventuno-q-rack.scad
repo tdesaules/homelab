@@ -69,6 +69,7 @@ floor_thickness = 3;
 rear_lip_height = 8;
 front_edge_clearance = 0.2;
 join_fit = 0.15; // jeu des logements par face ; coupes espacees de cette valeur
+key_inset = 0.5; // [0:0.05:1] Retrait par bord des cles plates seules, en mm
 floor_join_x = 82; // joint gauche/droite du fond, decale de celui de la facade
 floor_cross_span = 40; // envergure transversale de la croix integree a floor_key
 floor_cross_width = 8; // largeur des bras avant/arriere au croisement des quatre fonds
@@ -344,17 +345,21 @@ module vq_validate() {
     vq_boards_validate() vq_ssd_validate() children();
 }
 
-module vq_key_outline(kind,clearance=0) {
+module vq_key_outline(kind,clearance=0,inset=0) {
     size=vq_key_size(kind);
+    // Garder le rayon de 0.5 mm et les centres des bras de la croix.
+    margin=.5+inset;
+    trim=[2*margin,2*margin];
     offset(delta=clearance) union() {
-        translate([.5,.5]) offset(r=.5) square(size-[1,1]);
+        translate([margin,margin]) offset(r=.5) square(size-trim);
         if(kind=="floor")
-            translate([3-floor_cross_span/2+.5,vq_split_y-vq_key_start-floor_cross_width/2+.5])
-                offset(r=.5) square([floor_cross_span-1,floor_cross_width-1]);
+            translate([3-floor_cross_span/2+margin,vq_split_y-vq_key_start-floor_cross_width/2+margin])
+                offset(r=.5) square([floor_cross_span,floor_cross_width]-trim);
     }
 }
 module vq_key(kind,clearance=0) {
-    linear_extrude(vq_key_t+2*clearance) vq_key_outline(kind,clearance);
+    linear_extrude(vq_key_t+2*clearance)
+        vq_key_outline(kind,clearance,clearance==0 ? key_inset : 0);
 }
 module vq_floor_long_key(clearance=0) {
     translate([floor_join_x-3,vq_key_start,floor_thickness-vq_key_t-clearance])
