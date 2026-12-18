@@ -69,7 +69,7 @@ post_height = 4;
 post_diameter = 6.4;
 post_foot_diameter = 8;
 post_foot_height = 0.6;
-post_pilot = 2.2; // eprouvette 2.1 / 2.2 / 2.3, pas un filetage imprime
+post_pilot = 2.3; // eprouvette 2.2 / 2.3 / 2.4, pas un filetage imprime
 post_lead = 0.4;
 standoff_height = 20; // corps hors filetage male
 standoff_thread = 6;
@@ -632,12 +632,12 @@ module mounting_coupon() {
         union() {
             cube([54,16,floor_thickness]);
             for(i=[0:2]) translate([9+18*i,8,floor_thickness])
-                mounted_board_post("orange",mounting_holes("orange")[1],2.1+0.1*i);
+                mounted_board_post("orange",mounting_holes("orange")[1],2.2+0.1*i);
         }
         for(i=[0:2]) {
-            translate([9+18*i,8,floor_thickness]) post_bore(post_depth("orange"),2.1+0.1*i);
+            translate([9+18*i,8,floor_thickness]) post_bore(post_depth("orange"),2.2+0.1*i);
             translate([5+18*i,1,floor_thickness-0.3]) linear_extrude(0.3+ne)
-                text(str(2.1+0.1*i),size=2);
+                text(str(2.2+0.1*i),size=2);
         }
     }
     // Rondelles de 1 et 2 mm pour simuler le PCB lors de l'essai des entretoises.
