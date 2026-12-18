@@ -14,7 +14,7 @@ function rack_defaults() = [
     ["rail_start",16], ["rail_end",undef], // undef : calculer depth-50
     ["rail_entry",2], ["rail_gusset",6], ["rail_fit",0.2], ["fit",0.2],
     ["tenon_size",6], ["tenon_length",15], ["tenon_chamfer",0.5],
-    ["glue_vent_diameter",1.5], ["screw_clearance",3.3], ["rack_front_thickness",4],
+    ["glue_vent_diameter",1.5], ["screw_clearance",3.5], ["rack_front_thickness",4],
     ["rack_insert_diameter",5.5], ["rack_insert_depth",6], ["rack_screw_relief",4],
     ["rack_peg_diameter",3], ["rack_peg_height",2], ["rack_peg_offset",10],
     ["rack_peg_chamfer",0.4], ["fan_size",200], ["fan_thickness",30],

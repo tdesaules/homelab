@@ -97,7 +97,7 @@ tenon_chamfer = 0.5;
 glue_vent_diameter = 1.5; // evacuation d'air/colle au fond des mortaises
 
 /* [Fixations 1U] */
-screw_clearance = 3.3;
+screw_clearance = 3.5; // passage libre M3, serrage dans les inserts du boitier
 rack_front_thickness = 4; // retrait des bandes pour une facade affleurante
 rack_insert_diameter = 5.5; // pour insert thermique Ø6 : calibrer l'avant-trou
 rack_insert_depth = 6;
